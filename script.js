@@ -1,6 +1,6 @@
 // Core interactive logic shared by the UI and site-actions.js.
-import { OawAuditor } from "./auditor.js";
-import { STARTER_PRESETS, generateStarterBundle } from "./generator.js";
+import { OawAuditor } from "./auditor.js?v=2";
+import { STARTER_PRESETS, generateStarterBundle } from "./generator.js?v=2";
 
 export class LabApp {
   constructor() {

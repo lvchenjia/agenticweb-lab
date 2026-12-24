@@ -1,6 +1,6 @@
 // Wires the Swiss/DevTools workbench UI to LabApp, SVG topology, generator, and OAW runtime.
-import { App } from "./script.js";
-import { STARTER_PRESETS } from "./generator.js";
+import { App } from "./script.js?v=2";
+import { STARTER_PRESETS } from "./generator.js?v=2";
 
 let currentFilter = "all";
 let selectedIndex = 0;
