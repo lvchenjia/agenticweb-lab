@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "agenticweb_lab"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

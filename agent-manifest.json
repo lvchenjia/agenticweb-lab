@@ -1,0 +1,81 @@
+{
+  "brand": "AgenticWeb Lab",
+  "networks": [
+    {
+      "name": "agenticweb_lab",
+      "front_man": "spec_architect",
+      "hocon": "./agenticweb_lab.network.json",
+      "description": "Audit Open Agentic Websites, visualize agent networks, validate manifests, and generate starter configs right in the browser.",
+      "tags": [
+        "developer-tools",
+        "infrastructure",
+        "validator",
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Audit this site's own agent-manifest.json and summarize its readiness score.",
+        "What checks failed or need attention in the current manifest audit?",
+        "Generate a starter manifest and HOCON config for a local bakery assistant.",
+        "How do allowed_peers and bridge/action-bridge.html work together?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only developer tool; never sends visitor data to third-party peer agents."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agenticweb_lab",
+    "front_man": "spec_architect",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agenticweb_lab",
+        "front_man": "spec_architect",
+        "aliases": [
+          "agenticweb_lab",
+          "spec_architect"
+        ],
+        "url": "agenticweb_lab"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_lab_state",
+      "audit_manifest_json",
+      "audit_site_url",
+      "apply_starter_config"
+    ]
+  }
+}

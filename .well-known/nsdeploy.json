@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "agenticweb_lab",
+      "front_man": "spec_architect",
+      "aliases": [
+        "agenticweb_lab",
+        "spec_architect"
+      ],
+      "url": "agenticweb_lab"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
