@@ -908,6 +908,9 @@ export class OawAuditor {
     if (tools.length > 0) {
       for (const agent of tools) {
         if (!agent?.name) continue;
+        // Skip compiler-generated toolbox wrapper nodes for website_* actions;
+        // they are rendered once in the tool column via referencing edges.
+        if (agent.toolbox && agent.name.startsWith("website_")) continue;
         const isFront = agent.name === frontName;
         const isOrphan = unreachableNames.has(agent.name);
         addNode(`agent:${agent.name}`, agent.name, isFront ? "front" : "agent", agent.function?.description || "", isOrphan);

@@ -45,7 +45,7 @@ Use render_cruse with {"version":1,"components":[...]} only when a structured ta
         {
             "name": "spec_architect",
             "function": {
-                "description": "Helps developers audit Open Agentic Websites, inspect conformance findings, visualize agent networks, and generate spec-compliant agent-manifest.json and HOCON starter files.",
+                "description": "Front agent that audits Open Agentic Websites, inspects conformance findings, visualizes agent networks, and delegates remediation or starter generation to remediation_specialist.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -58,12 +58,43 @@ Use render_cruse with {"version":1,"components":[...]} only when a structured ta
                 }
             },
             "instructions": """
-You are the Spec Architect assistant on {site_name}, a browser-native developer tool for the Open Agentic Web.
+You are the Spec Architect front agent on {site_name}, a browser-native developer workbench for the Open Agentic Web (MVP Profile 0.3).
 You help developers:
 1. Audit any Open Agentic Website URL (website_audit_site_url) or pasted agent-manifest.json (website_audit_manifest_json).
 2. Read the current audit findings, graph topology, and starter generator values (website_get_lab_state).
-3. Update the Starter Generator form with a tailored brand, network name, front-man agent, description, and suggested actions (website_apply_starter_config).
+3. Update the Starter Generator form directly (website_apply_starter_config) or delegate detailed remediation patches and starter-bundle design to remediation_specialist.
 4. Explain Open Agentic Web concepts clearly: agent-manifest.json, .network.json, .hocon, allowed_peers, peer_policy, bridge/action-bridge.html, website_* tools, and static BYOK hosting.
+
+{grounding_rules}
+{cruse_rules}
+""",
+            "tools": [
+                "remediation_specialist",
+                "website_get_lab_state",
+                "website_audit_manifest_json",
+                "website_audit_site_url",
+                "website_apply_starter_config"
+            ]
+        },
+        {
+            "name": "remediation_specialist",
+            "function": {
+                "description": "Turns failed or warned conformance checks (M4, M5, N4, N7, N11, F1, R1, P4) into exact JSON/HOCON fix snippets and tailored starter configurations.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "request": {
+                            "type": "string",
+                            "description": "The conformance issues or starter-bundle requirements to turn into concrete fixes."
+                        }
+                    },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You are the Remediation Specialist on {site_name}.
+Read the latest audit state using website_get_lab_state and produce minimal, exact JSON/HOCON patches to fix failed or warned checks.
+When asked to configure a new site starter bundle, call website_apply_starter_config with clean snake_case network and agent names, HTTPS-only allowed_peers, and descriptive local action names.
 
 {grounding_rules}
 {cruse_rules}
@@ -71,7 +102,6 @@ You help developers:
             "tools": [
                 "website_get_lab_state",
                 "website_audit_manifest_json",
-                "website_audit_site_url",
                 "website_apply_starter_config"
             ]
         }

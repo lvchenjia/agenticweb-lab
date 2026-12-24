@@ -1,49 +1,35 @@
 # Devpost Submission Package — Open Agentic Web Challenge ($10,000 Cash + $2,750 Otari Credits)
 
-- **Deadline:** January 11, 2027 (8:00 AM PT)
+- **Deadline:** January 11, 2027 (16:00 UTC)
 - **Devpost Link:** https://cognizant-agenticweb.devpost.com/
-- **Project Name:** **AgenticWeb Lab**
-- **Tagline:** DevTools for the Open Agentic Web — audit any agentic site, visualize its network graph, and generate spec-compliant starter bundles right in the browser.
+- **Live URL:** https://lvchenjia.me/agenticweb-lab/
+- **Source Repo (MIT):** https://github.com/lvchenjia/agenticweb-lab
+- **Project Name:** **agenticweb-lab**
+- **Tagline:** DevTools and CI conformance auditor for the Open Agentic Web (MVP Profile 0.3) — zero backend, Swiss editorial workbench, 2-agent browser runtime, and zero-dependency CLI.
 
 ---
 
 ## Copy-Paste Description for Devpost
 
 ### Inspiration
-As developers begin publishing Open Agentic Websites, every team runs into the same friction: manually checking `agent-manifest.json`, matching `front_man` names and `sample_queries` to `.network.json`, verifying CORS headers, remembering `.well-known/nsdeploy*.json` and `bridge/action-bridge.html`, and reasoning about `peer_policy` safety. Just as the classic web needed Lighthouse and DevTools, the Open Agentic Web needs browser-native developer infrastructure.
+As teams publish Open Agentic Websites, everyone hits the same sharp edges: unexpanded `${VAR}` substitutions, `sly_data: "*"` treated as a literal key by Neuro-SAN, `publisher_funded: true` pointing at keyed providers, `front_man` ordering mismatches against the reference runtime, missing CORS headers on `.network.json`, and accidental secret leaks. Just like the web needed DevTools and Lighthouse, the Open Agentic Web needs honest, high-density conformance tooling.
 
 ### What It Does
-**AgenticWeb Lab** is both a **developer tool** and a **live, spec-compliant Open Agentic Website** (100% static, zero backend, BYOK):
-1. **Site & Manifest Auditor (17 checks, 0–100 score):** Fetches any public, CORS-enabled Open Agentic Website URL (or accepts pasted JSON) and validates manifest schema, BYOK openness, `peer_policy` / `allowed_peers` HTTPS safety, `actions.bridge`, `.well-known/nsdeploy*.json`, and CORS headers. Produces actionable fix snippets and a copyable Markdown audit report.
-2. **Interactive Network Graph Visualizer:** Automatically maps the host website, front-man agent, sub-agents, `website_*` local actions, and cross-origin peer links as an SVG topology.
-3. **Spec Starter Generator:** Includes presets (Dental Clinic, DevDocs Tool, SaaS Helper, Coffee Store) that generate valid `agent-manifest.json`, `<name>.hocon`, and `site-actions.js` starter files with one-click copy/download and live re-audit.
-4. **Embedded Spec Architect Assistant:** Uses the unmodified official Open Agentic Web browser runtime (`runtime/`). Visitors bring their own Otari / OpenRouter / OpenAI-compatible key and ask the agent to audit URLs, inspect warnings, or configure the Starter Generator via 4 real `website_*` actions.
+**agenticweb-lab** is both a **developer workbench / CLI** and a **live, spec-compliant 2-agent Open Agentic Website** (100% static, BYOK, MIT-licensed):
+1. **Conforming Inspector (`S1–R1` static checks + `P1–P6` readiness):** Fetches any CORS-enabled Open Agentic Website (or accepts pasted JSON) and checks manifest schema, keyed-provider funding traps (`M4`, 13 providers), wildcard/unread `peer_policy` keys (`M5`), recursive `${VAR}` & local path leaks (`N4`), BFS reachability from `front_man` (`N7`), strict `sly_data` allow-lists (`N11`), 12-provider secret scanning with Firebase web `apiKey` handling (`F1`), reference runtime parity (`R1`), and unmarked risky-verb actions (`P4`). Honestly marks live-only browser checks (`P1–P6`) as `NEEDS CHROME` instead of faking them.
+2. **BFS Network Topology Visualizer:** Clean SVG graph showing host site, `front_man`, sub-agents, `website_*` actions, MCP endpoints, and peer origins — highlighting unreachable nodes with dashed red borders.
+3. **Starter Bundle Generator:** Presets (Clinic, Docs, SaaS, Shop) emit valid `agent-manifest.json`, `.hocon`, and `site-actions.js` files with one-click copy/download and live re-audit.
+4. **2-Agent Embedded Runtime (`spec_architect` → `remediation_specialist`):** Uses the unmodified official `agentify-website` browser runtime mounted visibly on the page with 4 real `website_*` tools (`get_lab_state`, `audit_manifest_json`, `audit_site_url`, `apply_starter_config`).
+5. **Zero-Dependency CLI & GitHub Actions CI (`cli/audit.mjs`):** Run `node cli/audit.mjs https://your-site.example/ --min-score 90` in any terminal or CI pipeline.
 
-### How We Built It
-- Pure HTML, CSS, ES modules, and SVG — zero backend, runs completely client-side and deploys free on GitHub Pages.
-- Uses the unmodified official browser runtime from `cognizant-ai-labs/agentic-web`.
-- Verified zero-error & zero-warning against `node skills/agentify-website/scripts/build_network.mjs agenticweb_lab.hocon --manifest agent-manifest.json --check`.
+### Screenshots (Ready in `screenshots/`)
+- `screenshots/01-auditor.png` — Swiss/DevTools split-pane Inspector scoring live site `100/100 (Grade A)`
+- `screenshots/02-graph.png` — Deduplicated SVG BFS reachability topology
+- `screenshots/03-generator.png` — Spec starter bundle generator
 
-### Verified Test Results
-- Self-audit score: **100/100 (Grade A, 17 pass / 0 warn / 0 fail)**
-- Generated starter bundle audit: **100/100 (Grade A, 12 pass / 0 warn / 0 fail)**
-- Broken manifest sample accurately flags invalid `.hocon` extension, insecure `http://` peer origin, and disabled BYOK (**61/100, Grade C, 2 fail**)
-
----
-
-## 90-Second Demo Video Script (Under 2 Min Recommended)
-
-- **0:00–0:15:** Show the live GitHub Pages URL. Explain: *"AgenticWeb Lab is Lighthouse + DevTools for the Open Agentic Web — zero backend, 100% browser-native."*
-- **0:15–0:35:** Click **Audit This Site** → show **100/100 (Grade A)** across all 17 checks, then click **Load Sample With Issues** → show instant failure detection (invalid hocon path, insecure HTTP peer, BYOK disabled) and copyable fix snippets.
-- **0:35–0:50:** Switch to **2. Network Graph** → show the clean SVG topology of host site → `spec_architect` → 4 `website_*` actions.
-- **0:50–1:10:** Switch to **3. Starter Generator** → click **Dental Clinic** preset → click **Send to Auditor & Graph** → show it immediately scores 100/100 and generates `agent-manifest.json`, `.hocon`, and `site-actions.js`.
-- **1:10–1:30:** Switch to **4. Live Spec Assistant** → show the official OAW runtime mounted with BYOK settings (Otari / OpenRouter) and ask it to inspect the current audit state.
-
----
-
-## Your 4-Step Submission Checklist (~15 Minutes)
-
-1. **Push to GitHub & enable GitHub Pages** (free HTTPS + automatic `Access-Control-Allow-Origin: *`).
-2. **Record the 90-second screen video** above and upload to YouTube (Public or Unlisted).
-3. **Optional (Recommended):** Claim free Otari credits on Devpost/otari.ai and test 1 chat turn in Tab 4 before recording.
-4. **Submit on Devpost** before **January 11, 2027 (8:00 AM PT)** with the live GitHub Pages URL, video link, screenshots, and description above.
+### 90-Second Demo Video Script
+- **0:00–0:20:** Open `https://lvchenjia.me/agenticweb-lab/` — show immediate `100/100 (Grade A)` self-audit (`23 pass, 0 warn, 0 fail, 6 needs chrome`), raw wire evidence, and `j`/`k` keyboard navigation.
+- **0:20–0:40:** Click **Broken Fixture** — show instant detection of `M4`, `M5`, `N4`, `N7`, `N9`, `N11` (`sly_data: "*"`), `F1` (masked leaked key), `R1`, and `P4`.
+- **0:40–0:55:** Switch to **Topology** — show the clean 2-agent SVG graph (`spec_architect` → `remediation_specialist` → `website_*` actions).
+- **0:55–1:15:** Switch to **Generator** — load **Clinic** preset and send to Inspector (`100/100`).
+- **1:15–1:30:** Scroll to the **Embedded OAW Runtime** below and show the CLI command running in terminal (`node cli/audit.mjs https://lvchenjia.me/agenticweb-lab/ --min-score 90`).

@@ -1,5 +1,5 @@
 // Exposes AgenticWeb Lab's tools to the browser-native Open Agentic Web runtime.
-import { App } from "./script.js";
+import { App } from "./script.js?v=3";
 
 export class SiteActions {
   static registerActions(actions) {

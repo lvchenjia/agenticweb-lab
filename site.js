@@ -1,6 +1,6 @@
 // Wires the Swiss/DevTools workbench UI to LabApp, SVG topology, generator, and OAW runtime.
-import { App } from "./script.js?v=2";
-import { STARTER_PRESETS } from "./generator.js?v=2";
+import { App } from "./script.js?v=3";
+import { STARTER_PRESETS } from "./generator.js?v=3";
 
 let currentFilter = "all";
 let selectedIndex = 0;
@@ -18,6 +18,10 @@ function esc(s) {
 }
 
 function switchTab(name) {
+  if (name === "assistant") {
+    document.getElementById("panel-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${name}`));
 }

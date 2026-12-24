@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>agenticweb-lab — OAW MVP 0.3 Conformance Workbench</title>
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -162,13 +162,13 @@
     </div>
   </section>
 
-  <!-- RUNTIME TAB -->
-  <section class="panel" id="panel-assistant">
+  <!-- RUNTIME SECTION (always visible in DOM so headless conformance checks can interact directly) -->
+  <section class="panel-always" id="panel-assistant" style="border-top:1px solid var(--line);margin-top:8px;">
     <div class="container">
       <div class="box">
         <div class="box-head">
-          <h2>Embedded OAW Runtime (spec_architect)</h2>
-          <span class="mono" style="font-size:11px;color:var(--ink-3);">runtime/index.js · 4 website_* tools</span>
+          <h2>Embedded OAW Runtime (spec_architect → remediation_specialist)</h2>
+          <span class="mono" style="font-size:11px;color:var(--ink-3);">runtime/index.js · 2 agents · 4 website_* tools</span>
         </div>
         <div class="notice-bar" id="assistant-status">Loading browser runtime…</div>
         <div style="padding:16px;">
@@ -184,6 +184,6 @@
   </footer>
 
   <div class="toast" id="toast"></div>
-  <script type="module" src="./site.js?v=2"></script>
+  <script type="module" src="./site.js?v=3"></script>
 </body>
 </html>
