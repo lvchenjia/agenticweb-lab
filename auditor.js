@@ -388,7 +388,7 @@ export class OawAuditor {
       }
     }
 
-    const isSameOrigin = new URL(base).origin === window.location.origin;
+    const isSameOrigin = typeof window !== "undefined" && new URL(base).origin === window.location.origin;
     const probeResults = {
       corsOk: Boolean(corsHeader) || isSameOrigin,
       corsDetail: corsHeader
