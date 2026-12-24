@@ -3,189 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgenticWeb Lab · Open Agentic Web Auditor, Visualizer & Generator</title>
+  <title>agenticweb-lab — OAW MVP 0.3 Conformance Workbench</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="logo">AW</div>
-      <div>
-        <h1>AgenticWeb Lab</h1>
-        <p>Conformance Auditor · Network Visualizer · Spec Starter Generator</p>
-      </div>
+    <div class="wordmark">
+      <strong>agenticweb-lab</strong>
+      <span>MVP Profile 0.3 · S1–R1 + P1–P6</span>
     </div>
-    <div class="pill-bar">
-      <span class="badge">100% Browser-Native</span>
-      <span class="badge">BYOK / Zero Host Cost</span>
-      <span class="badge">Open Agentic Web MVP Spec</span>
-    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab active" data-tab="auditor">Inspector</button>
+      <button class="tab" data-tab="graph">Topology</button>
+      <button class="tab" data-tab="generator">Generator</button>
+      <button class="tab" data-tab="assistant">Runtime</button>
+    </nav>
+    <div class="topbar-meta">BYOK · Zero backend · MIT</div>
   </header>
 
-  <main class="shell">
-    <section class="hero">
-      <div>
-        <h2>DevTools for the Open Agentic Web</h2>
-        <p>Inspect any Open Agentic Website URL or <code>agent-manifest.json</code>, verify CORS &amp; bridge readiness, visualize agent-to-peer topology, and generate spec-compliant starter bundles — right in your browser.</p>
-      </div>
-      <div class="hero-actions">
-        <button class="btn btn-light" id="selfAuditBtn">Audit This Site</button>
-        <button class="btn btn-primary" id="openGenBtn">Open Starter Generator</button>
-      </div>
-    </section>
+  <div class="probe-bar">
+    <input type="url" id="siteUrlInput" class="probe-input" placeholder="https://example.org/agent-site/  (press / to focus)" />
+    <button class="btn btn-solid" id="auditUrlBtn">Run Audit</button>
+    <button class="btn" id="selfAuditBtn">Self-Audit</button>
+    <div class="fixtures">
+      <span class="fixtures-label">Fixtures:</span>
+      <button class="btn btn-xs" id="fxBrokenBtn">Broken Fixture</button>
+      <button class="btn btn-xs" id="fxWawBtn">worldwideagenticweb.org</button>
+    </div>
+  </div>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="auditor">1. Site &amp; Manifest Auditor</button>
-      <button class="tab" data-tab="graph">2. Network Graph</button>
-      <button class="tab" data-tab="generator">3. Starter Generator</button>
-      <button class="tab" data-tab="assistant">4. Live Spec Assistant (OAW Runtime)</button>
-    </nav>
+  <!-- INSPECTOR TAB -->
+  <section class="panel active" id="panel-auditor">
+    <div class="summary-strip">
+      <div class="metric"><div class="metric-label">Score</div><div class="metric-val pass" id="kpiScore">--</div></div>
+      <div class="metric"><div class="metric-label">Grade</div><div class="metric-val" id="kpiGrade">--</div></div>
+      <div class="metric"><div class="metric-label">Pass</div><div class="metric-val pass" id="kpiPass">0</div></div>
+      <div class="metric"><div class="metric-label">Warn</div><div class="metric-val warn" id="kpiWarn">0</div></div>
+      <div class="metric"><div class="metric-label">Fail</div><div class="metric-val fail" id="kpiFail">0</div></div>
+      <div class="metric"><div class="metric-label">Needs Chrome</div><div class="metric-val" id="kpiChrome">0</div></div>
+    </div>
 
-    <!-- TAB 1: AUDITOR -->
-    <section class="panel active" id="panel-auditor">
-      <div class="card">
-        <h3>Audit a Live Open Agentic Website URL</h3>
-        <div class="row">
-          <input type="url" class="url-input" id="siteUrlInput" placeholder="https://your-site.example/  (folder containing agent-manifest.json)" />
-          <button class="btn btn-primary" id="auditUrlBtn">Run Live Audit</button>
-          <button class="btn btn-outline" id="selfAuditBtn2">Self-Audit This Site</button>
-        </div>
-        <p class="muted" style="margin-top:8px;">Checks <code>agent-manifest.json</code>, <code>.network.json</code>, CORS headers, <code>bridge/action-bridge.html</code>, and <code>.well-known/</code> discovery files directly from your browser.</p>
-      </div>
-
-      <div class="card">
-        <h3>Or Paste Manifest JSON Directly</h3>
-        <div class="grid-2">
-          <div>
-            <label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">agent-manifest.json (required)</label>
-            <textarea id="manifestText" placeholder='{"brand": "My Site", "networks": [...]}'></textarea>
+    <div class="split">
+      <div class="pane-left">
+        <div class="toolbar">
+          <div class="filter-group" id="filterBar">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="fail">Fail</button>
+            <button class="chip" data-filter="warn">Warn</button>
+            <button class="chip" data-filter="pass">Pass</button>
+            <button class="chip" data-filter="needs_chrome">Chrome</button>
           </div>
-          <div>
-            <label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">&lt;name&gt;.network.json (optional, enables graph &amp; front_man verification)</label>
-            <textarea id="networkText" placeholder='{"tools": [{"name": "assistant", "tools": [...]}]}'></textarea>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="mono" style="font-size:11px;color:var(--ink-3);" id="auditedTargetLabel">target: pending</span>
+            <button class="btn btn-xs" id="copyJsonBtn">Export JSON</button>
+            <button class="btn btn-xs" id="copyMdBtn">Copy MD</button>
           </div>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <button class="btn btn-primary" id="auditJsonBtn">Validate Pasted JSON</button>
-          <button class="btn btn-outline" id="loadBrokenSampleBtn">Load Sample With Issues</button>
-          <button class="btn btn-outline" id="copyFixReportBtn">Copy Audit Report (Markdown)</button>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th style="width:150px;">Check</th>
+                <th style="width:92px;">Status</th>
+                <th>Summary</th>
+                <th style="width:70px;">Spec</th>
+              </tr>
+            </thead>
+            <tbody id="checkList">
+              <tr><td colspan="4" style="padding:20px;color:var(--ink-3);font-family:var(--mono);">Running initial self-audit…</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <div class="grid-4">
-        <div class="kpi"><div class="label">Readiness Score</div><div class="val pass" id="kpiScore">--</div></div>
-        <div class="kpi"><div class="label">Grade</div><div class="val" id="kpiGrade">--</div></div>
-        <div class="kpi"><div class="label">Passed / Warnings</div><div class="val warn" id="kpiPW">0 / 0</div></div>
-        <div class="kpi"><div class="label">Failed Checks</div><div class="val fail" id="kpiFail">0</div></div>
+      <aside class="pane-right">
+        <div class="inspector-section" id="detailInspector">
+          <div class="section-label">Check Inspector (j/k to navigate)</div>
+          <div style="color:var(--ink-3);font-size:12px;">Select a row to inspect spec basis, wire evidence, and remediation.</div>
+        </div>
+
+        <div class="inspector-section muted-bg" style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="section-label" style="margin:0;">Raw JSON Input</span>
+            <button class="btn btn-xs btn-solid" id="auditJsonBtn">Validate JSON</button>
+          </div>
+          <label class="section-label" for="manifestText" style="margin-bottom:4px;display:block;">agent-manifest.json</label>
+          <textarea id="manifestText" class="json-textarea" placeholder='{"brand":"...","networks":[...]}'></textarea>
+          <label class="section-label" for="networkText" style="margin:10px 0 4px;display:block;">&lt;name&gt;.network.json (enables N3–N12, R1)</label>
+          <textarea id="networkText" class="json-textarea" placeholder='{"tools":[{"name":"...","tools":[...]}]}'></textarea>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TOPOLOGY TAB -->
+  <section class="panel" id="panel-graph">
+    <div class="container">
+      <div class="box">
+        <div class="box-head">
+          <h2>Network Topology (BFS reachability from front_man)</h2>
+          <span class="mono" style="font-size:11px;color:var(--ink-3);" id="graphStatsLabel">0 nodes · 0 edges</span>
+        </div>
+        <div class="graph-canvas" id="graphBox"></div>
+        <div class="legend-bar">
+          <span><i class="swatch" style="border-color:#111111;background:#f4f4f5;"></i>Site</span>
+          <span><i class="swatch" style="border-color:#065f46;background:#ecfdf5;"></i>front_man</span>
+          <span><i class="swatch" style="border-color:#3f3f46;background:#ffffff;"></i>Agent</span>
+          <span><i class="swatch" style="border-color:#92400e;background:#fffbeb;"></i>website_* Action</span>
+          <span><i class="swatch" style="border-color:#1d4ed8;background:#eff6ff;"></i>MCP Endpoint</span>
+          <span><i class="swatch" style="border-color:#991b1b;background:#fef2f2;border-style:dashed;"></i>Peer / Unreachable</span>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-          <h3 style="margin:0;">Conformance Checklist</h3>
-          <span class="muted" id="auditedTargetLabel">Target: not run yet</span>
-        </div>
-        <div class="check-list" id="checkList">
-          <p class="muted">Click <strong>Audit This Site</strong> above to run a live conformance audit.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: GRAPH -->
-    <section class="panel" id="panel-graph">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-          <h3 style="margin:0;">Agent Network Topology</h3>
-          <span class="muted" id="graphStatsLabel">0 nodes · 0 edges</span>
-        </div>
-        <div class="graph-box" id="graphBox"></div>
-        <div class="graph-legend">
-          <span><i class="legend-dot" style="background:#38bdf8;"></i>Host Website</span>
-          <span><i class="legend-dot" style="background:#14b8a6;"></i>Front-man Agent</span>
-          <span><i class="legend-dot" style="background:#818cf8;"></i>Sub-Agent</span>
-          <span><i class="legend-dot" style="background:#fbbf24;"></i>Local <code>website_*</code> Action</span>
-          <span><i class="legend-dot" style="background:#fb7185;"></i>Cross-Origin Peer Network</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: GENERATOR -->
-    <section class="panel" id="panel-generator">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Configure Starter Bundle</h3>
-          <div class="row" style="margin-bottom:14px;">
-            <span class="muted" style="font-weight:600;">Presets:</span>
-            <button class="btn btn-outline btn-sm" data-preset="clinic">Dental Clinic</button>
-            <button class="btn btn-outline btn-sm" data-preset="devtools">DevDocs Tool</button>
-            <button class="btn btn-outline btn-sm" data-preset="saas">SaaS Helper</button>
-            <button class="btn btn-outline btn-sm" data-preset="ecommerce">Coffee Store</button>
-          </div>
-          <div class="form-field"><label>Brand Name</label><input type="text" id="gBrand" /></div>
-          <div class="grid-2" style="gap:10px;">
-            <div class="form-field"><label>Network Name (snake_case)</label><input type="text" id="gNetwork" /></div>
-            <div class="form-field"><label>Front-man Agent Name</label><input type="text" id="gFrontMan" /></div>
-          </div>
-          <div class="form-field"><label>Description</label><input type="text" id="gDesc" /></div>
-          <div class="grid-2" style="gap:10px;">
-            <div class="form-field"><label>Default Model</label><input type="text" id="gModel" /></div>
-            <div class="form-field"><label>Theme Hex Color</label><input type="text" id="gPrimary" /></div>
-          </div>
-          <div class="form-field"><label>Local Action Names (comma-separated)</label><input type="text" id="gTools" /></div>
-          <div class="form-field"><label>Allowed Peer Origins (optional, https://...)</label><input type="text" id="gPeers" placeholder="https://partner.example" /></div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-primary" id="auditGeneratedBtn">Send to Auditor &amp; Graph</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="card code-card">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <h3 style="margin:0;" id="outManifestName">agent-manifest.json</h3>
-              <div class="row">
-                <button class="btn btn-outline btn-sm" id="copyManifestBtn">Copy</button>
-                <button class="btn btn-primary btn-sm" id="dlManifestBtn">Download</button>
-              </div>
+  <!-- GENERATOR TAB -->
+  <section class="panel" id="panel-generator">
+    <div class="container">
+      <div class="gen-grid">
+        <div class="box">
+          <div class="box-head">
+            <h2>Starter Bundle Config</h2>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-xs" data-preset="clinic">Clinic</button>
+              <button class="btn btn-xs" data-preset="devtools">Docs</button>
+              <button class="btn btn-xs" data-preset="saas">SaaS</button>
+              <button class="btn btn-xs" data-preset="ecommerce">Shop</button>
             </div>
-            <pre id="outManifest"></pre>
           </div>
-          <div class="card code-card">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <h3 style="margin:0;" id="outHoconName">network.hocon</h3>
-              <div class="row">
-                <button class="btn btn-outline btn-sm" id="copyHoconBtn">Copy</button>
-                <button class="btn btn-primary btn-sm" id="dlHoconBtn">Download</button>
-              </div>
-            </div>
-            <pre id="outHocon"></pre>
+          <div style="padding:14px;">
+            <div class="field"><label>brand</label><input type="text" id="gBrand" /></div>
+            <div class="field"><label>networks[0].name</label><input type="text" id="gNetwork" /></div>
+            <div class="field"><label>networks[0].front_man</label><input type="text" id="gFrontMan" /></div>
+            <div class="field"><label>description</label><input type="text" id="gDesc" /></div>
+            <div class="field"><label>llm_config.model_name</label><input type="text" id="gModel" /></div>
+            <div class="field"><label>theme.primary</label><input type="text" id="gPrimary" /></div>
+            <div class="field"><label>actions.agentTools (comma-separated)</label><input type="text" id="gTools" /></div>
+            <div class="field"><label>allowed_peers (https:// origins)</label><input type="text" id="gPeers" placeholder="https://peer.example" /></div>
+            <button class="btn btn-solid" id="auditGeneratedBtn" style="width:100%;">Send Bundle to Inspector</button>
           </div>
-          <div class="card code-card">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <h3 style="margin:0;">site-actions.js</h3>
-              <div class="row">
-                <button class="btn btn-outline btn-sm" id="copyActionsBtn">Copy</button>
-                <button class="btn btn-primary btn-sm" id="dlActionsBtn">Download</button>
-              </div>
-            </div>
-            <pre id="outActions"></pre>
+        </div>
+
+        <div style="display:grid;gap:14px;">
+          <div class="box">
+            <div class="box-head"><h2 id="outManifestName">agent-manifest.json</h2><div style="display:flex;gap:4px;"><button class="btn btn-xs" id="copyManifestBtn">Copy</button><button class="btn btn-xs" id="dlManifestBtn">Download</button></div></div>
+            <pre class="code-out" id="outManifest"></pre>
+          </div>
+          <div class="box">
+            <div class="box-head"><h2 id="outHoconName">network.hocon</h2><div style="display:flex;gap:4px;"><button class="btn btn-xs" id="copyHoconBtn">Copy</button><button class="btn btn-xs" id="dlHoconBtn">Download</button></div></div>
+            <pre class="code-out" id="outHocon"></pre>
+          </div>
+          <div class="box">
+            <div class="box-head"><h2>site-actions.js</h2><div style="display:flex;gap:4px;"><button class="btn btn-xs" id="copyActionsBtn">Copy</button><button class="btn btn-xs" id="dlActionsBtn">Download</button></div></div>
+            <pre class="code-out" id="outActions"></pre>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- TAB 4: ASSISTANT -->
-    <section class="panel" id="panel-assistant">
-      <div class="card">
-        <h3>Ask the Spec Architect Assistant</h3>
-        <div class="assistant-status" id="assistant-status">Loading Open Agentic Web browser runtime…</div>
-        <p class="muted" style="margin-bottom:14px;">This page runs the official browser-native Open Agentic Web runtime with BYOK. Connect your own Otari, OpenRouter, or OpenAI-compatible key to ask the assistant to audit manifests, inspect warnings, or populate the Starter Generator for you.</p>
-        <div id="agent-app"></div>
+  <!-- RUNTIME TAB -->
+  <section class="panel" id="panel-assistant">
+    <div class="container">
+      <div class="box">
+        <div class="box-head">
+          <h2>Embedded OAW Runtime (spec_architect)</h2>
+          <span class="mono" style="font-size:11px;color:var(--ink-3);">runtime/index.js · 4 website_* tools</span>
+        </div>
+        <div class="notice-bar" id="assistant-status">Loading browser runtime…</div>
+        <div style="padding:16px;">
+          <div id="agent-app"></div>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <footer>
-      Built for the Open Agentic Web Challenge · Zero backend · 100% static browser-native runtime · Open Source (MIT)
-    </footer>
-  </main>
+  <footer class="foot">
+    <span>CLI: <code>node cli/audit.mjs https://your-site.example/ --min-score 90</code></span>
+    <span>Keys: <code>/</code> focus URL · <code>j</code>/<code>k</code> step checks · MIT License</span>
+  </footer>
 
   <div class="toast" id="toast"></div>
   <script type="module" src="./site.js"></script>

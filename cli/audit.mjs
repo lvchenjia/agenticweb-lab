@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// AgenticWeb Lab CLI Auditor — run in terminal or GitHub Actions CI.
-// Usage: node cli/audit.mjs <folder-or-url> [--min-score 80] [--json]
+// agenticweb-lab CLI — MVP Profile 0.3 static auditor (S1-R1 + P1-P6 readiness)
+// Usage: node cli/audit.mjs <folder-or-url> [--min-score 90] [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { OawAuditor } from "../auditor.js";
@@ -48,9 +48,18 @@ async function main() {
       ".well-known/agent-manifest.json",
     ];
     const foundWk = wellKnownCandidates.find((c) => fs.existsSync(path.join(dir, c)));
+    const linksExists = fs.existsSync(path.join(dir, "links.json"));
     const probeResults = {
+      base: "http://127.0.0.1/",
+      htmlFallback: false,
+      ephemeralHost: false,
+      s1Evidence: "Local filesystem audit",
       corsOk: true,
-      corsDetail: "Local filesystem audit (verify Access-Control-Allow-Origin: * on your host).",
+      corsDetail: "Local filesystem audit (verify Access-Control-Allow-Origin: * on host).",
+      netCorsOk: true,
+      netCorsDetail: "Local filesystem audit (verify Access-Control-Allow-Origin: * on host).",
+      linksFound: linksExists,
+      linksCorsOk: true,
       bridgeOk: fs.existsSync(bridgePath),
       bridgeDetail: fs.existsSync(bridgePath) ? `Found ${path.relative(dir, bridgePath)}.` : "Missing bridge/action-bridge.html.",
       wellKnownOk: Boolean(foundWk),
@@ -63,13 +72,13 @@ async function main() {
   if (asJson) {
     console.log(JSON.stringify({ target: label, ...report }, null, 2));
   } else {
-    console.log(`\nAgenticWeb Lab Audit — ${label}`);
-    console.log(`Score: ${report.score}/100 (Grade ${report.grade}) | Pass: ${report.counts.pass} | Warn: ${report.counts.warn} | Fail: ${report.counts.fail}\n`);
+    console.log(`\nagenticweb-lab audit — ${label}`);
+    console.log(`Score: ${report.score}/100 (Grade ${report.grade}) | pass=${report.counts.pass} warn=${report.counts.warn} fail=${report.counts.fail} chrome=${report.counts.needsChrome ?? 0}\n`);
     for (const c of report.checks) {
-      const tag = c.status === "pass" ? "PASS" : c.status === "warn" ? "WARN" : "FAIL";
-      console.log(`  [${tag}] ${c.category} · ${c.title} — ${c.detail}`);
-      if (c.status !== "pass" && c.fix) {
-        console.log(`         Fix: ${c.fix}`);
+      const tag = c.status === "needs_chrome" ? "CHROME" : c.status.toUpperCase();
+      console.log(`  [${tag.padEnd(6)}] ${c.code.padEnd(3)} ${c.id.padEnd(24)} ${c.detail}`);
+      if (c.fix) {
+        console.log(`           Fix: ${c.fix}`);
       }
     }
     console.log("");
